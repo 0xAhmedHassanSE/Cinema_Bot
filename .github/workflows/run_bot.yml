@@ -1,10 +1,10 @@
 name: Cinema Tickets Bot
 
 on:
-  push: # بيشغل السيرفر أول ما ترفع الملفات (عشان يبعتلك رسالة التأكيد)
+  push:
   schedule:
-    - cron: '*/5 * * * *' # بيشغل السكريبت كل 5 دقايق
-  workflow_dispatch: # بيعملك زرار في جيت هب لو حبيت تشغله يدوي في أي وقت
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
 
 jobs:
   build:
