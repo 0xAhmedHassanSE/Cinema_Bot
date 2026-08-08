@@ -1,0 +1,30 @@
+name: Cinema Tickets Bot
+
+on:
+  push: # بيشغل السيرفر أول ما ترفع الملفات (عشان يبعتلك رسالة التأكيد)
+  schedule:
+    - cron: '*/5 * * * *' # بيشغل السكريبت كل 5 دقايق
+  workflow_dispatch: # بيعملك زرار في جيت هب لو حبيت تشغله يدوي في أي وقت
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+        
+      - name: Send Welcome Message on Push
+        if: github.event_name == 'push'
+        run: |
+          curl -s -X POST https://api.telegram.org/bot8722946890:AAEmH8lmHKnZHSJZA6AGqeLFnGE0BAAo_1w/sendMessage -d chat_id=996389410 -d text="✅ تم رفع الكود بنجاح والبوت شغال دلوقتي بيراقب تذاكر السينما!"
+          
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+          
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+        
+      - name: Run script
+        run: python bot.py
