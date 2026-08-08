@@ -64,14 +64,20 @@ def send_telegram_message(session, message):
         logger.error(f"فشل إرسال رسالة تيليجرام: {e}")
 
 def check_stop_command(session):
-    """التحقق من أمر التوقف (stop) في آخر رسالة"""
+    """التحقق من أمر التوقف (stop) في آخر رسالة - لازم تكون جايه من الـ CHAT_ID بتاعك تحديدًا"""
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getUpdates"
     try:
         res = session.get(url, timeout=10).json()
         if res.get("ok") and res.get("result"):
-            last_msg = res["result"][-1].get("message", {}).get("text", "").lower().strip()
-            if last_msg in ["stop", "قف", "وقف"]:
-                return True
+            # هات آخر رسالة جاية فعلاً من الـ CHAT_ID بتاعك بس، تجاهل أي حد تاني كلم البوت
+            my_messages = [
+                u["message"] for u in res["result"]
+                if u.get("message", {}).get("chat", {}).get("id") == int(CHAT_ID)
+            ]
+            if my_messages:
+                last_msg = my_messages[-1].get("text", "").lower().strip()
+                if last_msg in ["stop", "قف", "وقف"]:
+                    return True
     except Exception as e:
         logger.warning(f"لم أتمكن من جلب التحديثات من تيليجرام: {e}")
     return False
