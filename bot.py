@@ -26,6 +26,10 @@ if not TELEGRAM_BOT_TOKEN or not CHAT_ID:
                      "لازم تضيفهم في GitHub Secrets وتمررهم للـ workflow.")
     sys.exit(1)
 
+if not SCRAPER_API_KEY:
+    logger.critical("SCRAPER_API_KEY مش موجود - الاتصال المباشر بالموقع محجوب، محتاجينه إجباري دلوقتي.")
+    sys.exit(1)
+
 BASE_URL = "https://egy.voxcinemas.com/showtimes?c=city-centre-almaza&m=spider-man-brand-new-day"
 TARGET_DATE_LIMIT = 20260812
 
@@ -84,32 +88,22 @@ def check_stop_command(session):
 
 def fetch_page(session):
     """
-    يحاول يجيب الصفحة بالاتصال المباشر الأول (مجاني وبلا حدود).
-    لو فشل (زي بلوك الـ WAF لـ IP بتاع GitHub Actions)، وفيه SCRAPER_API_KEY،
-    يعدي الطلب عن طريق ScraperAPI كخطة بديلة.
-    بيرجع (response, source) أو (None, None) لو الاتنين فشلوا.
+    الاتصال المباشر مع الموقع محجوب من IP بتاع GitHub Actions (اتأكدنا من كده مرتين)،
+    فبنعدي على طول عن طريق ScraperAPI بدل ما نضيع وقت في محاولات هتفشل أكيد.
+    بيرجع response أو None لو فشل.
     """
-    # المحاولة 1: اتصال مباشر عادي
+    if not SCRAPER_API_KEY:
+        logger.critical("مفيش SCRAPER_API_KEY - الاتصال المباشر محجوب فمش هنعرف نكمل من غيره.")
+        return None
+
     try:
-        response = session.get(BASE_URL, timeout=15)
-        return response, "direct"
+        proxy_url = "http://api.scraperapi.com"
+        params = {"api_key": SCRAPER_API_KEY, "url": BASE_URL}
+        response = requests.get(proxy_url, params=params, timeout=60)
+        return response
     except requests.exceptions.RequestException as e:
-        logger.warning(f"الاتصال المباشر فشل: {e}")
-
-    # المحاولة 2: عن طريق ScraperAPI (لو متاح مفتاح)
-    if SCRAPER_API_KEY:
-        try:
-            logger.info("بجرب عن طريق ScraperAPI بدل الاتصال المباشر...")
-            proxy_url = "http://api.scraperapi.com"
-            params = {"api_key": SCRAPER_API_KEY, "url": BASE_URL}
-            response = requests.get(proxy_url, params=params, timeout=60)
-            return response, "scraperapi"
-        except requests.exceptions.RequestException as e:
-            logger.error(f"الاتصال عن طريق ScraperAPI فشل برضه: {e}")
-    else:
-        logger.warning("مفيش SCRAPER_API_KEY متسجل - مش هينفع نعمل fallback.")
-
-    return None, None
+        logger.error(f"الاتصال عن طريق ScraperAPI فشل: {e}")
+        return None
 
 def extract_date_from_href(href):
     """استخراج التاريخ (YYYYMMDD) من الرابط بشكل آمن باستخدام parse_qs بدل split الهش"""
@@ -134,18 +128,16 @@ def check_tickets():
 
     try:
         logger.info(f"جاري فحص الرابط: {BASE_URL}")
-        response, source = fetch_page(session)
+        response = fetch_page(session)
 
         if response is None:
-            error_msg = "⚠️ فشل الاتصال بالموقع تمامًا (مباشر و ScraperAPI الاتنين)."
+            error_msg = "⚠️ فشل الاتصال بالموقع عن طريق ScraperAPI."
             logger.error(error_msg)
             send_telegram_message(session, error_msg)
             sys.exit(1)
 
-        logger.info(f"نجح الاتصال عن طريق: {source}")
-
         if response.status_code != 200:
-            error_msg = f"⚠️ تحذير: موقع السينما أرجع حالة غير طبيعية (Status: {response.status_code}, عن طريق: {source})."
+            error_msg = f"⚠️ تحذير: موقع السينما أرجع حالة غير طبيعية (Status: {response.status_code})."
             logger.error(error_msg)
             send_telegram_message(session, error_msg)
             sys.exit(1)
