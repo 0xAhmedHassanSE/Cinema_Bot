@@ -31,7 +31,7 @@ if not SCRAPER_API_KEY:
     sys.exit(1)
 
 BASE_URL = "https://egy.voxcinemas.com/showtimes?c=city-centre-almaza&m=spider-man-brand-new-day"
-TARGET_DATE_LIMIT = 20260811
+TARGET_DATE_LIMIT = 20260812
 
 # ================= إعدادات الاتصال (Robust Session) =================
 def get_secure_session():
