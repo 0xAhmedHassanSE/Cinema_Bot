@@ -2,9 +2,8 @@ name: Cinema Tickets Bot
 on:
   push:
   schedule:
-    # offset عن نقطة الصفر (00, 05, 10..) بيقلل شوية من زحمة سيرفرات GitHub
-    # اللي بتخليها بتتأخر في التنفيذ عن الميعاد المضبوط
-    - cron: '2-59/5 * * * *'
+    # offset عن نقطة الصفر بيقلل من زحمة سيرفرات GitHub وقت التنفيذ
+    - cron: '4-59/10 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -13,6 +12,7 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       CHAT_ID: ${{ secrets.CHAT_ID }}
+      SCRAPER_API_KEY: ${{ secrets.SCRAPER_API_KEY }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
