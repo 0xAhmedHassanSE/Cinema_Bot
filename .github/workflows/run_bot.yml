@@ -2,9 +2,13 @@ name: Cinema Tickets Bot
 on:
   push:
   schedule:
-    # offset عن نقطة الصفر بيقلل من زحمة سيرفرات GitHub وقت التنفيذ
+    # كل 10 دقايق مع offset بسيط لتجنب زحمة سيرفرات GitHub
     - cron: '4-59/10 * * * *'
   workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
 
 jobs:
   build:
@@ -13,24 +17,26 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       CHAT_ID: ${{ secrets.CHAT_ID }}
       SCRAPER_API_KEY: ${{ secrets.SCRAPER_API_KEY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
-
-      - name: Send Welcome Message on Push
-        if: github.event_name == 'push'
-        run: |
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            -d chat_id="${CHAT_ID}" \
-            -d text="✅ تم رفع الكود بنجاح والبوت شغال دلوقتي بيراقب تذاكر السينما!"
+        uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
       - name: Install dependencies
         run: pip install requests beautifulsoup4
+
+      - name: Flush old messages and send welcome on push
+        if: github.event_name == 'push'
+        run: |
+          python bot.py --flush
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="${CHAT_ID}" \
+            -d text="✅ تم تحديث الكود والبوت شغال دلوقتي بيراقب تذاكر Avengers: Doomsday في ألماظة من يوم الاثنين 4 يناير 2027 كل 10 دقايق! (ابعت أي رسالة عشان يقف نهائياً)"
 
       - name: Run script
         run: python bot.py
