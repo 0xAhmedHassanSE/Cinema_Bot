@@ -1,6 +1,7 @@
 import os
 import sys
 import logging
+from datetime import datetime, timezone, timedelta
 from urllib.parse import urljoin, urlparse, parse_qs
 import requests
 from requests.adapters import HTTPAdapter
@@ -29,7 +30,9 @@ if not SCRAPER_API_KEY:
 
 BASE_URL = "https://egy.voxcinemas.com/showtimes?c=city-centre-almaza&m=avengers-doomsday"
 MOVIE_NAME = "Avengers: Doomsday"
-TARGET_START_DATE = 20261230  # الأربعاء 30 ديسمبر 2026 (شامل اليوم ده واللي بعده)
+START_CHECKING_DATE = 20261227  # الأحد 27 ديسمبر 2026 (مش هيسحب رصيد ScraperAPI قبل اليوم ده)
+TARGET_START_DATE = 20261230    # الأربعاء 30 ديسمبر 2026 (شامل اليوم ده واللي بعده)
+CAIRO_TZ = timezone(timedelta(hours=2))
 
 
 # ================= إعدادات الاتصال =================
@@ -163,6 +166,14 @@ def check_tickets():
     if check_stop_command(session):
         logger.info("تم إيقاف البوت بناءً على رسالة المستخدم.")
         sys.exit(0)
+
+    today_cairo = int(datetime.now(CAIRO_TZ).strftime("%Y%m%d"))
+    if today_cairo < START_CHECKING_DATE:
+        logger.info(
+            f"لسه مجاش ميعاد بداية الفحص ({START_CHECKING_DATE}) - اليوم بتوقيت القاهرة {today_cairo}. "
+            f"تم تخطي الفحص بدون استهلاك رصيد ScraperAPI."
+        )
+        return
 
     try:
         logger.info(f"جاري فحص الرابط: {BASE_URL}")
