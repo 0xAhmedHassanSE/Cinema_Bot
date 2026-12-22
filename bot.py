@@ -29,7 +29,7 @@ if not SCRAPER_API_KEY:
 
 BASE_URL = "https://egy.voxcinemas.com/showtimes?c=city-centre-almaza&m=avengers-doomsday"
 MOVIE_NAME = "Avengers: Doomsday"
-TARGET_START_DATE = 20270104  # الاثنين 4 يناير 2027 (شامل اليوم ده واللي بعده)
+TARGET_START_DATE = 20261230  # الأربعاء 30 ديسمبر 2026 (شامل اليوم ده واللي بعده)
 
 
 # ================= إعدادات الاتصال =================
