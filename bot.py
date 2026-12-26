@@ -30,8 +30,8 @@ if not SCRAPER_API_KEY:
 
 BASE_URL = "https://egy.voxcinemas.com/showtimes?c=city-centre-almaza&m=avengers-doomsday"
 MOVIE_NAME = "Avengers: Doomsday"
-START_CHECKING_DATE = 20261227  # الأحد 27 ديسمبر 2026 (مش هيسحب رصيد ScraperAPI قبل اليوم ده)
-TARGET_START_DATE = 20261230    # الأربعاء 30 ديسمبر 2026 (شامل اليوم ده واللي بعده)
+START_CHECKING_DATE = 20261226  # يبدأ الفحص من اليوم السبت 26 ديسمبر 2026
+TARGET_START_DATE = 20270103    # الأحد 3 يناير 2027 (شامل اليوم ده واللي بعده)
 CAIRO_TZ = timezone(timedelta(hours=2))
 
 
