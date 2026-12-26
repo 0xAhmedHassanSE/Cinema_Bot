@@ -3,7 +3,7 @@ on:
   push:
   schedule:
     # كل 15 دقيقة مع offset بسيط لتجنب زحمة سيرفرات GitHub
-    - cron: '4-59/15 * * * *'
+    - cron: '4,34 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
           python bot.py --flush
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d chat_id="${CHAT_ID}" \
-            -d text="✅ تم تحديث الكود! البوت هيبدأ الفحص تلقائياً من يوم الأحد 27 ديسمبر 2026 كل 15 دقيقة لمراقبة تذاكر Avengers: Doomsday في ألماظة (بداية من الأربعاء 30 ديسمبر). ابعت أي رسالة عشان يقف نهائياً."
+            -d text="✅ تم تحديث مفتاح ScraperAPI والكود! البوت شغال دلوقتي كل 30 دقيقة لمراقبة تذاكر Avengers: Doomsday في ألماظة (بداية من يوم الأحد 3 يناير 2027 وما بعده). ابعت أي رسالة عشان يقف نهائياً."
 
       - name: Run script
         run: python bot.py
